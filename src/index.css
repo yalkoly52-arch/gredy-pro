@@ -1,0 +1,463 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .font-display {
+    font-family: 'Fredoka', 'Cairo', sans-serif;
+  }
+
+  .font-num {
+    font-family: 'Fredoka', 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes floatCloud {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(14px) translateY(-5px);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes catBreathe {
+  0%, 100% {
+    transform: scale(1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.03, 0.98) translateY(2px);
+  }
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-5px, -3px) rotate(-0.8deg); }
+  30% { transform: translate(5px, 2px) rotate(0.8deg); }
+  45% { transform: translate(-4px, 3px) rotate(-0.5deg); }
+  60% { transform: translate(4px, -2px) rotate(0.5deg); }
+  75% { transform: translate(-2px, 1px) rotate(-0.2deg); }
+}
+
+@keyframes shineSweep {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+  }
+  50%, 100% {
+    transform: translateX(250%) skewX(-25deg);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.animate-cloud {
+  animation: floatCloud 7s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.2s ease-in-out infinite;
+}
+
+.animate-cat-breathe {
+  animation: catBreathe 2.6s ease-in-out infinite;
+}
+
+.animate-shake {
+  animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-shine {
+  animation: shineSweep 3.2s infinite;
+}
+
+@keyframes winStreakGlowScale {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 14px rgba(250, 204, 21, 0.55),
+      0 0 28px rgba(16, 185, 129, 0.35),
+      inset 0 0 12px rgba(250, 204, 21, 0.22);
+  }
+  50% {
+    transform: scale(1.028);
+    box-shadow:
+      0 0 24px rgba(250, 204, 21, 0.9),
+      0 0 42px rgba(16, 185, 129, 0.6),
+      inset 0 0 18px rgba(250, 204, 21, 0.4);
+  }
+}
+
+@keyframes winStreakOrbScale {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 8px rgba(250, 204, 21, 0.75),
+      0 0 16px rgba(245, 158, 11, 0.55);
+  }
+  50% {
+    transform: scale(1.13);
+    box-shadow:
+      0 0 14px rgba(254, 240, 138, 1),
+      0 0 24px rgba(16, 185, 129, 0.85);
+  }
+}
+
+.animate-win-streak-entry {
+  animation: winStreakGlowScale 2.1s ease-in-out infinite;
+}
+
+.animate-win-streak-orb {
+  animation: winStreakOrbScale 1.8s ease-in-out infinite;
+}
+
+/* 3D Cartoon Game Button Shadows */
+.btn-3d-gold {
+  background: linear-gradient(180deg, #FFE57F 0%, #FFC107 48%, #FF8F00 100%);
+  box-shadow:
+    0 6px 0 #B25900,
+    0 10px 20px rgba(0, 0, 0, 0.35),
+    inset 0 2px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 4px rgba(178, 89, 0, 0.45);
+}
+.btn-3d-gold:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 #B25900,
+    0 4px 10px rgba(0, 0, 0, 0.3),
+    inset 0 2px 1px rgba(255, 255, 255, 0.7);
+}
+
+.btn-3d-emerald {
+  background: linear-gradient(180deg, #69F0AE 0%, #00E676 48%, #00A844 100%);
+  box-shadow:
+    0 4px 0 #00692A,
+    0 7px 14px rgba(0, 0, 0, 0.28),
+    inset 0 2px 1px rgba(255, 255, 255, 0.75);
+}
+.btn-3d-emerald:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #00692A;
+}
+
+.btn-3d-blue {
+  background: linear-gradient(180deg, #80D8FF 0%, #00B0FF 48%, #0077C2 100%);
+  box-shadow:
+    0 4px 0 #004B87,
+    0 7px 14px rgba(0, 0, 0, 0.28),
+    inset 0 2px 1px rgba(255, 255, 255, 0.75);
+}
+.btn-3d-blue:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #004B87;
+}
+
+.btn-3d-crimson {
+  background: linear-gradient(180deg, #FF8A80 0%, #FF5252 48%, #C50E29 100%);
+  box-shadow:
+    0 4px 0 #7F0012,
+    0 7px 14px rgba(0, 0, 0, 0.28),
+    inset 0 2px 1px rgba(255, 255, 255, 0.75);
+}
+.btn-3d-crimson:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #7F0012;
+}
+
+.wood-platform-3d {
+  background:
+    radial-gradient(circle at 50% 42%, #FFE082 0%, #FFB74D 32%, #BA6B25 68%, #6D360B 92%, #4A2103 100%);
+  box-shadow:
+    0 14px 0 #3E1B02,
+    0 22px 38px rgba(12, 36, 75, 0.55),
+    inset 0 4px 8px rgba(255, 236, 179, 0.75),
+    inset 0 -8px 14px rgba(62, 27, 2, 0.8);
+}
+
+.plate-3d {
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #FFF8E7 55%, #E6D2B5 88%, #C8AD88 100%);
+  box-shadow:
+    0 6px 0 #8D6E4C,
+    0 10px 18px rgba(15, 23, 42, 0.38),
+    inset 0 3px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -4px 6px rgba(141, 110, 76, 0.35);
+}
+
+.plate-3d-active {
+  background: radial-gradient(circle at 35% 30%, #FFFDE7 0%, #FFE082 58%, #FFB300 92%, #FF8F00 100%);
+  box-shadow:
+    0 6px 0 #C66900,
+    0 0 26px 8px rgba(255, 213, 79, 0.85),
+    inset 0 3px 5px rgba(255, 255, 255, 0.98);
+}
+
+/* Official Google Sign-In Material Button Styling */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #FFFFFF;
+  background-image: none;
+  border: 1px solid #747775;
+  -webkit-border-radius: 20px;
+  border-radius: 20px;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: 'Roboto', 'Cairo', arial, sans-serif;
+  font-size: 14px;
+  height: 44px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  -webkit-transition: background-color .218s, border-color .218s, box-shadow .218s;
+  transition: background-color .218s, border-color .218s, box-shadow .218s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  max-width: 400px;
+  min-width: min-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gsi-material-button .gsi-material-button-icon {
+  height: 20px;
+  margin-right: 10px;
+  margin-left: 10px;
+  min-width: 20px;
+  width: 20px;
+}
+
+.gsi-material-button .gsi-material-button-content-wrapper {
+  -webkit-align-items: center;
+  align-items: center;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+
+.gsi-material-button .gsi-material-button-contents {
+  -webkit-flex-grow: 1;
+  flex-grow: 1;
+  font-family: 'Roboto', 'Cairo', arial, sans-serif;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.gsi-material-button .gsi-material-button-state {
+  -webkit-transition: opacity .218s;
+  transition: opacity .218s;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.gsi-material-button:hover {
+  -webkit-box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+}
+
+/* Smooth Ferris Wheel Rotation & Upright Plate Counter-Rotation Keyframes */
+@keyframes wheelSpinToTarget {
+  0% {
+    transform: rotate(var(--wheel-start-deg, 0deg));
+  }
+  100% {
+    transform: rotate(var(--wheel-end-deg, 1440deg));
+  }
+}
+
+@keyframes plateCounterSpinToTarget {
+  0% {
+    transform: rotate(calc(-1 * var(--wheel-start-deg, 0deg)));
+  }
+  100% {
+    transform: rotate(calc(-1 * var(--wheel-end-deg, 1440deg)));
+  }
+}
+
+.animate-wheel-spin {
+  animation: wheelSpinToTarget var(--wheel-spin-duration, 2500ms) cubic-bezier(0.15, 0.85, 0.22, 1) forwards;
+  will-change: transform;
+}
+
+.animate-plate-counter-spin {
+  animation: plateCounterSpinToTarget var(--wheel-spin-duration, 2500ms) cubic-bezier(0.15, 0.85, 0.22, 1) forwards;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   GREEDY CAT INTERACTIVE CHARACTER ANIMATIONS
+   ========================================================================== */
+@keyframes catIdleSway {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-2.2deg) scale(1.02, 0.99);
+  }
+  50% {
+    transform: translateY(1px) rotate(0deg) scale(0.99, 1.02);
+  }
+  75% {
+    transform: translateY(-2px) rotate(2.2deg) scale(1.02, 0.99);
+  }
+}
+
+@keyframes catEarTwitchLeft {
+  0%, 82%, 100% {
+    transform: rotate(0deg);
+  }
+  86% {
+    transform: rotate(-10deg);
+  }
+  92% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes catEarTwitchRight {
+  0%, 40%, 100% {
+    transform: rotate(0deg);
+  }
+  44% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes catSpinExcitement {
+  0%, 100% {
+    transform: translateY(0px) rotate(-4deg) scale(1.04);
+  }
+  50% {
+    transform: translateY(-3.5px) rotate(4deg) scale(1.06, 0.97);
+  }
+}
+
+@keyframes catWinCelebrate {
+  0%, 100% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-8px) scale(1.12, 0.94) rotate(-6deg);
+  }
+  40% {
+    transform: translateY(0px) scale(0.95, 1.06) rotate(0deg);
+  }
+  60% {
+    transform: translateY(-7px) scale(1.1, 0.95) rotate(6deg);
+  }
+  80% {
+    transform: translateY(-2px) scale(1.04) rotate(-3deg);
+  }
+}
+
+@keyframes catLossDisappointed {
+  0%, 100% {
+    transform: translateY(3px) scale(0.95, 0.93) rotate(0deg);
+  }
+  25% {
+    transform: translateY(4px) scale(0.94, 0.92) rotate(-4deg);
+  }
+  75% {
+    transform: translateY(4px) scale(0.94, 0.92) rotate(4deg);
+  }
+}
+
+@keyframes catPlayfulBoing {
+  0% {
+    transform: scale(1) rotate(0deg) translateY(0px);
+  }
+  25% {
+    transform: scale(1.16, 0.88) rotate(-10deg) translateY(-6px);
+  }
+  50% {
+    transform: scale(0.92, 1.14) rotate(10deg) translateY(-9px);
+  }
+  75% {
+    transform: scale(1.08, 0.95) rotate(-5deg) translateY(-3px);
+  }
+  100% {
+    transform: scale(1) rotate(0deg) translateY(0px);
+  }
+}
+
+.animate-cat-idle {
+  animation: catIdleSway 3.2s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.animate-cat-ear-left {
+  animation: catEarTwitchLeft 4.2s ease-in-out infinite;
+  transform-origin: 34px 25px;
+}
+
+.animate-cat-ear-right {
+  animation: catEarTwitchRight 3.8s ease-in-out infinite;
+  transform-origin: 86px 25px;
+}
+
+.animate-cat-spinning {
+  animation: catSpinExcitement 0.42s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.animate-cat-win {
+  animation: catWinCelebrate 0.85s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.animate-cat-loss {
+  animation: catLossDisappointed 1.6s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.animate-cat-playful {
+  animation: catPlayfulBoing 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  transform-origin: 50% 85%;
+}
+

@@ -1,0 +1,6 @@
+{
+  "name": "GREEDY CAT - 3D Wheel Game",
+  "description": "لعبة الحظ الترفيهية ثلاثية الأبعاد GREEDY CAT مع 8 أطباق ومضاعفات، صناديق جوائز يومية، وحفظ سحابي عبر Google Drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

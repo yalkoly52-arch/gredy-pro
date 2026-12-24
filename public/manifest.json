@@ -1,0 +1,27 @@
+{
+  "name": "Greedy Cat — القط الجشع VIP (تعمل بدون نت)",
+  "short_name": "Greedy Cat",
+  "description": "لعبة Greedy Cat عجلة الملاهي والرهان وعجلة الحظ 5 مستويات — تعمل أونلاين وبدون إنترنت",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F0820",
+  "theme_color": "#231440",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='%23231440'/><circle cx='96' cy='96' r='76' fill='%231EB6FF' stroke='%23FBBF24' stroke-width='8'/><text x='96' y='122' font-size='88' text-anchor='middle'>🐱</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23231440'/><circle cx='256' cy='256' r='205' fill='%231EB6FF' stroke='%23FBBF24' stroke-width='18'/><text x='256' y='325' font-size='230' text-anchor='middle'>🐱</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

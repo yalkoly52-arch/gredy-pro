@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>GREEDY CAT - 3D Wheel Game</title>
+    <meta name="description" content="لعبة الحظ الترفيهية ثلاثية الأبعاد GREEDY CAT مع 8 أطباق ومضاعفات، صناديق جوائز يومية، وحفظ سحابي عبر Google Drive." />
+    <meta property="og:title" content="GREEDY CAT - 3D Wheel Game" />
+    <meta property="og:description" content="لعبة الحظ الترفيهية ثلاثية الأبعاد GREEDY CAT مع 8 أطباق ومضاعفات، صناديق جوائز يومية، وحفظ سحابي عبر Google Drive." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#231440" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-sky-950 text-white antialiased selection:bg-amber-400 selection:text-amber-950 overflow-x-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
+

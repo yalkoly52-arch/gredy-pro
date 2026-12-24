@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "The main user profile and wallet state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "playerId": { "type": "string" },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string" },
+        "equippedFrameId": { "type": "string" },
+        "balance": { "type": "number" },
+        "totalWon": { "type": "number" },
+        "totalLost": { "type": "number" },
+        "roundsPlayed": { "type": "number" },
+        "totalBetVolume": { "type": "number" },
+        "vipCoinsCharged": { "type": "number" },
+        "jarCoins": { "type": "number" },
+        "lastDailyDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "playerId", "balance"]
+    },
+    "GameRound": {
+      "title": "Game Round",
+      "description": "Record of a single game round played by the user.",
+      "type": "object",
+      "properties": {
+        "roundId": { "type": "string" },
+        "roundNumber": { "type": "number" },
+        "uid": { "type": "string" },
+        "winningItem": { "type": "string" },
+        "multiplier": { "type": "number" },
+        "totalBet": { "type": "number" },
+        "totalWin": { "type": "number" },
+        "netProfit": { "type": "number" },
+        "bets": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roundId", "uid", "winningItem", "totalBet"]
+    },
+    "Achievement": {
+      "title": "Unlocked Achievement",
+      "description": "Record of an achievement unlocked by the user.",
+      "type": "object",
+      "properties": {
+        "achievementId": { "type": "string" },
+        "uid": { "type": "string" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["achievementId", "uid", "unlockedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profile and main state."
+    },
+    "/users/{uid}/rounds/{roundId}": {
+      "schema": "GameRound",
+      "description": "History of game rounds."
+    },
+    "/users/{uid}/achievements/{achievementId}": {
+      "schema": "Achievement",
+      "description": "Record of unlocked achievements."
+    }
+  }
+}

@@ -1,0 +1,308 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'dedialammmmm@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidProfile(data) {
+      return data.keys().hasAll(['uid', 'playerId', 'displayName', 'avatarUrl', 'isOnline', 'isSuspended', 'lastSeen', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'playerId', 'displayName', 'avatarUrl', 'isOnline', 'isSuspended', 'lastSeen', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.playerId is string && data.playerId.size() == 11 && data.playerId.matches('^GC-[0-9]{8}$') &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 500 &&
+        data.isOnline is bool &&
+        data.isSuspended is bool &&
+        data.lastSeen is string && data.lastSeen.size() <= 64 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidPrivateUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidWallet(data) {
+      return data.keys().hasAll(['uid', 'playerId', 'balance', 'totalWon', 'totalLost', 'roundsPlayed', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'playerId', 'balance', 'totalWon', 'totalLost', 'roundsPlayed', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.playerId is string && data.playerId.size() == 11 && data.playerId.matches('^GC-[0-9]{8}$') &&
+        data.balance is number && data.balance >= 0 &&
+        data.totalWon is number && data.totalWon >= 0 &&
+        data.totalLost is number && data.totalLost >= 0 &&
+        data.roundsPlayed is number && data.roundsPlayed >= 0 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['transactionId', 'uid', 'playerId', 'type', 'amount', 'balanceAfter', 'reason', 'executedBy', 'createdAt']) &&
+        data.keys().hasOnly(['transactionId', 'uid', 'playerId', 'type', 'amount', 'balanceAfter', 'reason', 'executedBy', 'createdAt']) &&
+        data.transactionId is string && data.transactionId.size() <= 64 && data.transactionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.playerId is string && data.playerId.size() == 11 && data.playerId.matches('^GC-[0-9]{8}$') &&
+        data.type is string && data.type in ['bet', 'win', 'admin_add', 'admin_deduct', 'coin_request', 'daily_bonus'] &&
+        data.amount is number &&
+        data.balanceAfter is number && data.balanceAfter >= 0 &&
+        data.reason is string && data.reason.size() <= 240 &&
+        data.executedBy is string && data.executedBy.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidGameRound(data) {
+      return data.keys().hasAll(['roundId', 'roundNumber', 'uid', 'playerId', 'winningItem', 'multiplier', 'totalBet', 'totalWin', 'netProfit', 'betsSummary', 'createdAt']) &&
+        data.keys().hasOnly(['roundId', 'roundNumber', 'uid', 'playerId', 'winningItem', 'multiplier', 'totalBet', 'totalWin', 'netProfit', 'betsSummary', 'createdAt']) &&
+        data.roundId is string && data.roundId.size() <= 64 && data.roundId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.roundNumber is number && data.roundNumber >= 1 &&
+        data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.playerId is string && data.playerId.size() == 11 && data.playerId.matches('^GC-[0-9]{8}$') &&
+        data.winningItem is string && data.winningItem in ['tomato', 'pepper', 'carrot', 'corn', 'fish', 'cow', 'shrimp', 'chick', 'salad', 'pizza'] &&
+        data.multiplier is number &&
+        data.totalBet is number && data.totalBet >= 0 &&
+        data.totalWin is number && data.totalWin >= 0 &&
+        data.netProfit is number &&
+        data.betsSummary is string && data.betsSummary.size() <= 500 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidCoinRequest(data) {
+      return data.keys().hasAll(['requestId', 'uid', 'playerId', 'playerName', 'amount', 'note', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['requestId', 'uid', 'playerId', 'playerName', 'amount', 'note', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        data.requestId is string && data.requestId.size() <= 64 && data.requestId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.playerId is string && data.playerId.size() == 11 && data.playerId.matches('^GC-[0-9]{8}$') &&
+        data.playerName is string && data.playerName.size() <= 60 &&
+        data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+        data.note is string && data.note.size() <= 240 &&
+        data.status is string && data.status in ['pending', 'approved', 'rejected'] &&
+        data.adminReply is string && data.adminReply.size() <= 240 &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['ticketId', 'uid', 'playerId', 'playerName', 'category', 'subject', 'details', 'attachmentUrl', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketId', 'uid', 'playerId', 'playerName', 'category', 'subject', 'details', 'attachmentUrl', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        data.ticketId is string && data.ticketId.size() <= 64 && data.ticketId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.playerId is string && data.playerId.size() == 11 && data.playerId.matches('^GC-[0-9]{8}$') &&
+        data.playerName is string && data.playerName.size() <= 60 &&
+        data.category is string && data.category.size() <= 60 &&
+        data.subject is string && data.subject.size() <= 120 &&
+        data.details is string && data.details.size() <= 1000 &&
+        data.attachmentUrl is string && data.attachmentUrl.size() <= 800 &&
+        data.status is string && data.status in ['open', 'in_progress', 'resolved', 'closed'] &&
+        data.adminReply is string && data.adminReply.size() <= 1000 &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidFriendRequest(data) {
+      return data.keys().hasAll(['requestId', 'fromUid', 'fromPlayerId', 'fromName', 'fromAvatar', 'toUid', 'toPlayerId', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['requestId', 'fromUid', 'fromPlayerId', 'fromName', 'fromAvatar', 'toUid', 'toPlayerId', 'status', 'createdAt', 'updatedAt']) &&
+        data.requestId is string && data.requestId.size() <= 64 && data.requestId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.fromUid is string && data.fromUid.size() <= 128 && data.fromUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.fromPlayerId is string && data.fromPlayerId.size() == 11 && data.fromPlayerId.matches('^GC-[0-9]{8}$') &&
+        data.fromName is string && data.fromName.size() <= 60 &&
+        data.fromAvatar is string && data.fromAvatar.size() <= 500 &&
+        data.toUid is string && data.toUid.size() <= 128 && data.toUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.toPlayerId is string && data.toPlayerId.size() == 11 && data.toPlayerId.matches('^GC-[0-9]{8}$') &&
+        data.status is string && data.status in ['pending', 'accepted', 'rejected', 'blocked'] &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['messageId', 'conversationId', 'senderUid', 'senderName', 'receiverUid', 'text', 'imageUrl', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['messageId', 'conversationId', 'senderUid', 'senderName', 'receiverUid', 'text', 'imageUrl', 'isRead', 'createdAt']) &&
+        data.messageId is string && data.messageId.size() <= 64 && data.messageId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.conversationId is string && data.conversationId.size() <= 128 && data.conversationId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.senderUid is string && data.senderUid.size() <= 128 && data.senderUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.senderName is string && data.senderName.size() <= 60 &&
+        data.receiverUid is string && data.receiverUid.size() <= 128 && data.receiverUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.text is string && data.text.size() <= 600 &&
+        data.imageUrl is string && data.imageUrl.size() <= 800 &&
+        data.isRead is bool &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['notificationId', 'uid', 'title', 'body', 'type', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['notificationId', 'uid', 'title', 'body', 'type', 'isRead', 'createdAt']) &&
+        data.notificationId is string && data.notificationId.size() <= 64 && data.notificationId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string && data.title.size() <= 120 &&
+        data.body is string && data.body.size() <= 400 &&
+        data.type is string && data.type in ['wallet', 'support', 'friend', 'system'] &&
+        data.isRead is bool &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasAll(['logId', 'adminUid', 'action', 'targetPlayerId', 'details', 'createdAt']) &&
+        data.keys().hasOnly(['logId', 'adminUid', 'action', 'targetPlayerId', 'details', 'createdAt']) &&
+        data.logId is string && data.logId.size() <= 64 && data.logId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.adminUid is string && data.adminUid.size() <= 128 && data.adminUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.action is string && data.action.size() <= 120 &&
+        data.targetPlayerId is string && data.targetPlayerId.size() <= 64 &&
+        data.details is string && data.details.size() <= 500 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['achievementId', 'uid', 'unlockedAt']) &&
+        data.keys().hasOnly(['achievementId', 'uid', 'unlockedAt']) &&
+        data.achievementId is string && data.achievementId.size() <= 64 &&
+        data.uid is string && data.uid.size() <= 128 &&
+        data.unlockedAt is string && data.unlockedAt.size() <= 64;
+    }
+
+    // 4. Collection Match Blocks
+    match /achievements/{achievementId} {
+      allow get: if isValidId(achievementId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(achievementId) && isSignedIn() && isValidAchievement(incoming()) && incoming().achievementId == achievementId && (incoming().uid == request.auth.uid || isAdmin());
+      allow update, delete: if false;
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+      allow list, create, update, delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /profiles/{uid} {
+      allow get: if isValidId(uid) && isSignedIn();
+      allow list: if isSignedIn() && (resource.data.isSuspended == false || isAdmin());
+      allow create: if isValidId(uid) && isSignedIn() && isValidProfile(incoming()) && incoming().uid == uid && (isOwner(uid) || isAdmin()) && incoming().isSuspended == false;
+      allow update: if isValidId(uid) && isSignedIn() && isValidProfile(incoming()) && incoming().uid == existing().uid && incoming().playerId == existing().playerId && incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        (isOwner(uid) && incoming().isSuspended == existing().isSuspended && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'isOnline', 'lastSeen']))
+      );
+      allow delete: if false;
+    }
+
+    match /users_private/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isOwner(uid) && isValidPrivateUser(incoming()) && incoming().uid == uid;
+      allow update: if isValidId(uid) && isOwner(uid) && isValidPrivateUser(incoming()) && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+      allow delete: if false;
+    }
+
+    match /wallets/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isSignedIn() && isValidWallet(incoming()) && incoming().uid == uid && (isOwner(uid) || isAdmin());
+      allow update: if isValidId(uid) && isSignedIn() && isValidWallet(incoming()) && incoming().uid == existing().uid && incoming().playerId == existing().playerId && (
+        isAdmin() ||
+        (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalWon', 'totalLost', 'roundsPlayed', 'updatedAt']))
+      );
+      allow delete: if false;
+    }
+
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(transactionId) && isSignedIn() && isValidTransaction(incoming()) && incoming().transactionId == transactionId && (incoming().uid == request.auth.uid || isAdmin());
+      allow update, delete: if false;
+    }
+
+    match /game_rounds/{roundId} {
+      allow get: if isValidId(roundId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(roundId) && isSignedIn() && isValidGameRound(incoming()) && incoming().roundId == roundId && (incoming().uid == request.auth.uid || isAdmin());
+      allow update, delete: if false;
+    }
+
+    match /coin_requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(requestId) && isSignedIn() && isValidCoinRequest(incoming()) && incoming().requestId == requestId && incoming().uid == request.auth.uid && incoming().status == 'pending';
+      allow update: if isValidId(requestId) && isSignedIn() && isValidCoinRequest(incoming()) && incoming().requestId == existing().requestId && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if false;
+    }
+
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(ticketId) && isSignedIn() && isValidSupportTicket(incoming()) && incoming().ticketId == ticketId && incoming().uid == request.auth.uid && incoming().status == 'open';
+      allow update: if isValidId(ticketId) && isSignedIn() && isValidSupportTicket(incoming()) && incoming().ticketId == existing().ticketId && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        (existing().uid == request.auth.uid && existing().status != 'closed' && incoming().diff(existing()).affectedKeys().hasOnly(['details', 'updatedAt']))
+      );
+      allow delete: if false;
+    }
+
+    match /friend_requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(requestId) && isSignedIn() && isValidFriendRequest(incoming()) && incoming().requestId == requestId && incoming().fromUid == request.auth.uid && incoming().status == 'pending';
+      allow update: if isValidId(requestId) && isSignedIn() && isValidFriendRequest(incoming()) && incoming().requestId == existing().requestId && incoming().fromUid == existing().fromUid && incoming().toUid == existing().toUid && incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        ((existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid) && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+      );
+      allow delete: if isValidId(requestId) && isSignedIn() && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid || isAdmin());
+    }
+
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isSignedIn() && (existing().senderUid == request.auth.uid || existing().receiverUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(messageId) && isSignedIn() && isValidChatMessage(incoming()) && incoming().messageId == messageId && incoming().senderUid == request.auth.uid;
+      allow update: if isValidId(messageId) && isSignedIn() && isValidChatMessage(incoming()) && incoming().messageId == existing().messageId && incoming().senderUid == existing().senderUid && incoming().receiverUid == existing().receiverUid && incoming().createdAt == existing().createdAt && existing().receiverUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(notificationId) && isSignedIn() && isValidNotification(incoming()) && incoming().notificationId == notificationId && (incoming().uid == request.auth.uid || isAdmin());
+      allow update: if isValidId(notificationId) && isSignedIn() && isValidNotification(incoming()) && incoming().notificationId == existing().notificationId && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && existing().uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if false;
+    }
+
+    match /admin_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAdminLog(incoming()) && incoming().logId == logId && incoming().adminUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
